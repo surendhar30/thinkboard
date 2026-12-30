@@ -1,4 +1,4 @@
-import Note from "../models/note.js";
+import Note from "../models/Note.js";
 export async function getallnotes(req,res){
    try{
        const  notes=await Note.find().sort({createdAt:-1})
