@@ -3,19 +3,41 @@ import dotenv from "dotenv";
 import cors from "cors";
 import notesroutes from "./routes/notesroutes.js"
 import {connectdb} from "./config/db.js"
-const app=express();
-const PORT=process.env.PORT || 5001;
-
+import path from "path"
 dotenv.config();
 
+const app=express();
+const PORT=process.env.PORT || 5001;
+const __dirname=path.resolve()
 
-app.use(cors({
+
+
+if(process.env.NODE_ENV !=="production"){
+    app.use(cors({
     origin:"http://localhost:5173"
 }
 ));
+}
+
 app.use(express.json());//middlewae=parse json bodies
 
 app.use("/api/notes",notesroutes);
+
+// if(process.env.NODE_ENV === "production"){
+//     app.use(express.static(path.join(__dirname,"../frontend/dist")))
+
+// app.get("*",(req,res)=>{
+//     res.sendFile(path.join(__dirname,"../frontend","dist","index.html"))
+// })
+// }
+if (process.env.NODE_ENV === "production") {
+  const distPath = path.resolve(__dirname, "../frontend/dist");
+  app.use(express.static(distPath));
+
+  app.get("/{*splat}", (req, res) => {
+    res.sendFile(path.join(distPath, "index.html"));
+  });
+}
 
 connectdb().then(()=>{
     app.listen(PORT,()=>{
